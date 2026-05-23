@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macro Briefing: Fed Rate Decision Impact</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --bg: #1a1a19;
+    --surface: #2a2a28;
+    --surface-hover: #353533;
+    --surface-alt: #3d3d3a;
+    --text: #faf9f5;
+    --text-secondary: #b0aea5;
+    --text-muted: #807e76;
+    --accent: #d97757;
+    --accent-hover: #e08a6d;
+    --accent-blue: #6a9bcc;
+    --accent-green: #788c5d;
+    --positive: #788c5d;
+    --negative: #c15f3c;
+    --warning: #d4a843;
+    --border: #3d3d3a;
+    --border-hover: #555550;
+    --gradient-accent: linear-gradient(90deg, #d97757, #6a9bcc, #788c5d);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Lora', Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0;
+  }
+  h1, h2, h3, h4, th, .label, .nav-link { font-family: 'Poppins', 'Segoe UI', Arial, sans-serif; }
+  .mono { font-family: 'JetBrains Mono', Consolas, monospace; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem 2rem; }
+
+  /* Sticky Nav */
+  .sticky-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: #1a1a19ee; backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 2rem;
+    display: flex; gap: 0.25rem; justify-content: center;
+  }
+  .sticky-nav a {
+    font-family: 'Poppins', sans-serif; font-size: 0.8rem;
+    color: var(--text-secondary); text-decoration: none;
+    padding: 0.35rem 0.75rem; border-radius: 4px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .sticky-nav a:hover { color: var(--text); background: #3d3d3a44; text-decoration: none; }
+  .sticky-nav a.active { color: var(--accent); background: #d9775715; }
+
+  header {
+    text-align: center; padding: 2.5rem 2rem 1.5rem;
+  }
+  header h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.25rem; }
+  header .subtitle { color: var(--text-secondary); font-size: 0.9rem; font-family: 'Poppins', sans-serif; }
+  .pulse-dot {
+    display: inline-block; width: 8px; height: 8px;
+    background: var(--positive); border-radius: 50%;
+    margin-left: 0.5rem; vertical-align: middle;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 #788c5d88; }
+    50% { box-shadow: 0 0 0 6px #788c5d00; }
+  }
+  .accent-line { height: 3px; background: var(--gradient-accent); border-radius: 2px; margin-bottom: 2rem; }
+
+  /* Alert Banner */
+  .alert-banner {
+    background: linear-gradient(135deg, #d9775712, #d4a84318);
+    border: 1px solid #d4a84355; border-radius: 8px;
+    padding: 1rem 1.5rem; margin-bottom: 2rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .alert-banner .icon { font-size: 1.3rem; }
+  .alert-banner .text { font-size: 0.95rem; color: var(--warning); font-weight: 500; font-family: 'Poppins', sans-serif; }
+  .alert-banner a { color: var(--warning); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Metric Cards */
+  .metric-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .metric-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 1.25rem; text-align: center;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer; text-decoration: none; display: block; color: inherit;
+  }
+  .metric-card:hover {
+    transform: translateY(-2px); border-color: var(--accent);
+    box-shadow: 0 4px 20px #d9775722; text-decoration: none;
+  }
+  .metric-card .label { color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; font-family: 'Poppins', sans-serif; }
+  .metric-card .value { font-size: 2rem; font-weight: 700; color: var(--accent); font-family: 'Poppins', sans-serif; }
+  .metric-card .sparkline { margin: 0.5rem auto 0.25rem; display: block; text-align: center; }
+  .metric-card .trend { font-size: 0.85rem; margin-top: 0.25rem; font-family: 'Poppins', sans-serif; }
+  .trend-up { color: var(--negative); }
+  .trend-down { color: var(--positive); }
+  .trend-flat { color: var(--text-muted); }
+
+  /* Charts */
+  .chart-container {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 1.5rem; margin-bottom: 2rem;
+  }
+  .chart-container h2 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-secondary); }
+  .charts-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;
+  }
+
+  /* Rate Table */
+  .rate-table {
+    width: 100%; border-collapse: collapse; margin-bottom: 2rem;
+    background: var(--surface); border-radius: 8px; overflow: hidden;
+  }
+  .rate-table th {
+    background: var(--surface-alt); padding: 0.75rem 1rem; text-align: left;
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);
+  }
+  .rate-table td { padding: 0.75rem 1rem; border-top: 1px solid var(--border); }
+  .rate-table tr { cursor: pointer; transition: background 0.15s; }
+  .rate-table tbody tr:hover { background: var(--surface-hover); }
+  .rate-table td:nth-child(2) { font-weight: 600; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+  .rate-table a { color: inherit; text-decoration: none; }
+  .rate-table tbody tr:hover td:first-child a { color: var(--accent); }
+
+  /* Sections */
+  .section {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 1.5rem; margin-bottom: 1.5rem;
+  }
+  .section h2 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
+  .section p { color: var(--text); margin-bottom: 0.75rem; font-size: 0.95rem; }
+  .section p:last-child { margin-bottom: 0; }
+  .section a { color: var(--accent); }
+
+  /* Outlook */
+  .outlook-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .outlook-card { background: var(--surface); border-radius: 8px; padding: 1.25rem; }
+  .outlook-card.base { border: 1px solid var(--accent-blue); }
+  .outlook-card.upside { border: 1px solid var(--positive); }
+  .outlook-card.downside { border: 1px solid var(--negative); }
+  .outlook-card h3 { font-size: 0.95rem; margin-bottom: 0.5rem; }
+  .outlook-card.base h3 { color: var(--accent-blue); }
+  .outlook-card.upside h3 { color: var(--positive); }
+  .outlook-card.downside h3 { color: var(--negative); }
+  .outlook-card p { color: var(--text-secondary); font-size: 0.9rem; }
+
+  footer {
+    text-align: center; padding-top: 1.5rem; border-top: 1px solid var(--border);
+    color: var(--text-muted); font-size: 0.8rem; font-family: 'Poppins', sans-serif;
+  }
+  footer a { color: var(--text-secondary); }
+
+  /* Scroll Fade-In */
+  .fade-in { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .fade-in { opacity: 1; transform: none; transition: none; }
+  }
+  @media (max-width: 768px) {
+    .charts-row { grid-template-columns: 1fr; }
+    .sticky-nav { padding: 0.5rem 1rem; flex-wrap: wrap; }
+  }
+  @media print {
+    body { background: #fff; color: #141413; padding: 1rem; }
+    .sticky-nav { display: none; }
+    .metric-card, .section, .chart-container, .outlook-card, .rate-table { background: #fff; border-color: #e8e6dc; box-shadow: none; }
+    .metric-card .value, .rate-table td:nth-child(2) { color: #c15f3c; }
+    .section h2 { color: #c15f3c; }
+    .accent-line { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .fade-in { opacity: 1 !important; transform: none !important; }
+    a { color: #141413; }
+    a::after { content: " (" attr(href) ")"; font-size: 0.75rem; color: #807e76; }
+    .pulse-dot { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sticky Navigation -->
+<nav class="sticky-nav">
+  <a href="#overview" class="nav-link active">Overview</a>
+  <a href="#rates" class="nav-link">Rates</a>
+  <a href="#analysis" class="nav-link">Analysis</a>
+  <a href="#outlook" class="nav-link">Outlook</a>
+</nav>
+
+<header>
+  <h1>Macro Briefing: Fed Rate Decision Impact</h1>
+  <div class="subtitle">May 23, 2026 | FinTechCo Research Agent <span class="pulse-dot"></span></div>
+</header>
+
+<div class="container">
+
+  <div class="accent-line"></div>
+
+  <section id="overview">
+
+  <div class="alert-banner fade-in">
+    <span class="icon">&#9888;</span>
+    <span class="text"><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">The June 16&ndash;17 FOMC meeting &mdash; the first under new Chair Warsh &mdash; will reveal whether the historic 4-dissent fracture widens and whether easing-bias language survives amid persistent energy-driven inflation.</a></span>
+  </div>
+
+  <!-- Metric cards -->
+  <div class="metric-grid">
+    <a class="metric-card fade-in" href="https://fred.stlouisfed.org/series/FEDFUNDS" target="_blank" rel="noopener">
+      <div class="label">Fed Funds Rate</div>
+      <div class="value" data-target="3.64">0.00%</div>
+      <div class="sparkline" id="spark-fedfunds"></div>
+      <div class="trend trend-flat">&rarr; Flat since Jan</div>
+    </a>
+    <a class="metric-card fade-in" href="https://fred.stlouisfed.org/series/DGS10" target="_blank" rel="noopener">
+      <div class="label">10-Year Treasury</div>
+      <div class="value" data-target="4.57">0.00%</div>
+      <div class="sparkline" id="spark-dgs10"></div>
+      <div class="trend trend-up">&uarr; Rising</div>
+    </a>
+    <a class="metric-card fade-in" href="https://fred.stlouisfed.org/series/DGS2" target="_blank" rel="noopener">
+      <div class="label">2-Year Treasury</div>
+      <div class="value" data-target="4.08">0.00%</div>
+      <div class="sparkline" id="spark-dgs2"></div>
+      <div class="trend trend-up">&uarr; Rising</div>
+    </a>
+    <a class="metric-card fade-in" href="https://fred.stlouisfed.org/series/MORTGAGE30US" target="_blank" rel="noopener">
+      <div class="label">30-Year Mortgage</div>
+      <div class="value" data-target="6.51">0.00%</div>
+      <div class="sparkline" id="spark-mortgage"></div>
+      <div class="trend trend-up">&uarr; Rising</div>
+    </a>
+    <a class="metric-card fade-in" href="https://fred.stlouisfed.org/series/T10Y2Y" target="_blank" rel="noopener">
+      <div class="label">Yield Curve (10Y-2Y)</div>
+      <div class="value" data-target="0.43">0.00%</div>
+      <div class="sparkline" id="spark-t10y2y"></div>
+      <div class="trend trend-flat">&rarr; Flat</div>
+    </a>
+  </div>
+
+  </section>
+
+  <section id="rates">
+
+  <div class="chart-container fade-in">
+    <h2>Federal Funds Rate &mdash; 10-Month Trend</h2>
+    <canvas id="fedFundsChart" height="80"></canvas>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-container fade-in">
+      <h2>Treasury Yields &mdash; Recent Activity</h2>
+      <canvas id="treasuryChart" height="120"></canvas>
+    </div>
+    <div class="chart-container fade-in">
+      <h2>Yield Curve Spread (10Y &minus; 2Y)</h2>
+      <canvas id="yieldCurveChart" height="120"></canvas>
+    </div>
+  </div>
+
+  <!-- Rate table -->
+  <table class="rate-table fade-in">
+    <thead>
+      <tr><th>Indicator</th><th>Current</th><th>Trend</th><th>Signal</th></tr>
+    </thead>
+    <tbody>
+      <tr onclick="window.open('https://fred.stlouisfed.org/series/FEDFUNDS','_blank')">
+        <td><a href="https://fred.stlouisfed.org/series/FEDFUNDS" target="_blank" rel="noopener">Fed Funds Rate</a></td>
+        <td>3.64%</td><td>&rarr; Flat</td><td>Holding steady since Jan 2026; 3rd consecutive pause</td>
+      </tr>
+      <tr onclick="window.open('https://fred.stlouisfed.org/series/DGS2','_blank')">
+        <td><a href="https://fred.stlouisfed.org/series/DGS2" target="_blank" rel="noopener">2-Year Treasury</a></td>
+        <td>4.08%</td><td>&uarr; Rising</td><td>Front-end repricing higher; +18 bps in 2 weeks</td>
+      </tr>
+      <tr onclick="window.open('https://fred.stlouisfed.org/series/DGS10','_blank')">
+        <td><a href="https://fred.stlouisfed.org/series/DGS10" target="_blank" rel="noopener">10-Year Treasury</a></td>
+        <td>4.57%</td><td>&uarr; Rising</td><td>Term premium expanding; +19 bps in May</td>
+      </tr>
+      <tr onclick="window.open('https://fred.stlouisfed.org/series/MORTGAGE30US','_blank')">
+        <td><a href="https://fred.stlouisfed.org/series/MORTGAGE30US" target="_blank" rel="noopener">30-Year Mortgage</a></td>
+        <td>6.51%</td><td>&uarr; Rising</td><td>Housing affordability pressure; +29 bps since Mar</td>
+      </tr>
+      <tr onclick="window.open('https://fred.stlouisfed.org/series/T10Y2Y','_blank')">
+        <td><a href="https://fred.stlouisfed.org/series/T10Y2Y" target="_blank" rel="noopener">Yield Curve (10Y-2Y)</a></td>
+        <td>0.43%</td><td>&rarr; Flat</td><td>Curve positive but narrowing from 0.54%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  </section>
+
+  <section id="analysis">
+
+  <div class="section fade-in">
+    <h2>&#x1F3DB; Fed Policy Direction</h2>
+    <p>At its April 28&ndash;29 meeting &mdash; the final one under Chair Jerome Powell &mdash; the FOMC voted 8-4 to hold the federal funds rate at a target range of 3.50&ndash;3.75%, marking the third consecutive pause. The four dissents represent the <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20260429a.htm" target="_blank" rel="noopener">largest internal split since October 1992</a>: three regional presidents (Hammack, Kashkari, Logan) objected to retaining easing-bias language in the statement, while Governor Miran dissented in favor of an immediate 25 bp cut. The committee upgraded its inflation characterization to &ldquo;elevated&rdquo; from &ldquo;somewhat elevated,&rdquo; citing rising global energy prices tied to Middle East conflict. Headline CPI surged 0.9% month-over-month in March &mdash; the largest single-month jump since 2022 &mdash; even as core CPI printed a more moderate 0.2%.</p>
+    <p>Kevin Warsh was sworn in as the new Fed Chair on May 15, inheriting a deeply divided committee. The <a href="https://www.cnn.com/2026/05/01/business/fed-reserve-rate-hikes" target="_blank" rel="noopener">April statement retained language</a> that CNN characterized as a subtle signal that &ldquo;only rate cuts are on the table&rdquo; &mdash; the very posture that drew the three hawkish dissents. In his final press conference, Powell indicated he would remain on the Board of Governors &ldquo;for an undetermined period of time,&rdquo; framing the decision partly in terms of protecting the Fed&rsquo;s independence. The war in Iran and spiking crude oil prices remain the dominant variables, creating what the Fed described as simultaneous &ldquo;upside risks to inflation and downside risks to employment.&rdquo; Warsh&rsquo;s first meeting on June 16&ndash;17 will set the tone for the remainder of the year.</p>
+  </div>
+
+  <div class="section fade-in">
+    <h2>&#x1F4B0; Cost of Capital Impact</h2>
+    <p>With the Fed Funds rate anchored at 3.64% since January 2026, floating-rate borrowing costs remain elevated. SOFR-linked facilities imply all-in rates of roughly 5.5&ndash;6.5% for investment-grade corporates once credit spreads are factored in. The 10-Year Treasury at 4.57% &mdash; up 19 bps in May alone &mdash; keeps fixed-rate long-term debt expensive, making refinancing unattractive for borrowers who locked in lower rates during 2020&ndash;2021. The <a href="https://fred.stlouisfed.org/series/MORTGAGE30US" target="_blank" rel="noopener">30-Year mortgage average</a> has surged to 6.51%, up 29 bps since mid-March, reinforcing the headwind to consumer credit and housing activity.</p>
+    <p>The yield curve has re-steepened to +43 bps (10Y minus 2Y), signaling a return of term premium that is positive for bank net interest margins but raises duration risk for borrowers rolling short-term facilities into longer tenors. <a href="https://www.jpmorgan.com/insights/global-research/economy/fed-rate-cuts" target="_blank" rel="noopener">J.P. Morgan&rsquo;s Michael Feroli</a> noted that &ldquo;a key cushion for global financial conditions is the Fed&rsquo;s patience in the face of these shocks,&rdquo; while colleague Michael Hanson added that &ldquo;the current holding pattern by the FOMC is likely to continue.&rdquo; Warehouse lines and revolving credit facilities tied to SOFR will see no relief through year-end, as the CME FedWatch tool reflects near-zero probability of a cut at any remaining 2026 meeting.</p>
+  </div>
+
+  <div class="section fade-in">
+    <h2>&#x1F3AF; Merchant Pricing Implications</h2>
+    <p>Merchants operating on variable-rate credit facilities face sustained pressure as SOFR holds flat near 3.5% and the broader rate structure reprices higher. Interchange and card network fees remain elevated because issuing banks continue to pass through higher funding costs. For merchant cash advance providers and factoring firms, the cost of origination capital has not improved since January, compressing margins for those unable to pass costs to end borrowers. Elevated core CPI &mdash; trending around 2.3% annualized &mdash; sustains input cost pressure across the supply chain, particularly for merchants in consumer goods and food services.</p>
+    <p>The absence of any rate cuts on the horizon removes the catalyst for lower payment processing costs or cheaper working-capital facilities through the remainder of 2026. <a href="https://www.thestreet.com/fed/bofa-drops-blunt-warning-about-fed-rate-cuts-for-remaining-of-2026" target="_blank" rel="noopener">Bank of America warns</a> that rate cuts have been pushed to July&ndash;September 2027 at the earliest, while BNP Paribas believes the FOMC will &ldquo;strongly prefer&rdquo; a prolonged hold over any hikes. Merchants in rate-sensitive sectors &mdash; construction, real estate services, auto dealers &mdash; face heightened risk as mortgage rates push above 6.5%. Pricing models should incorporate elevated risk premiums for these verticals, while merchants in consumer staples and healthcare remain better positioned for competitive terms.</p>
+  </div>
+
+  </section>
+
+  <section id="outlook">
+
+  <div class="outlook-grid">
+    <div class="outlook-card base fade-in">
+      <h3>&#x1F4CA; Base Case</h3>
+      <p>Rates hold steady at 3.50&ndash;3.75% through year-end 2026 as the Warsh-led FOMC navigates a divided committee and persistent energy-driven inflation. The 10-Year Treasury drifts in the 4.40&ndash;4.70% range. First rate cut not until mid-2027 at the earliest, per J.P. Morgan and Bank of America consensus.</p>
+    </div>
+    <div class="outlook-card upside fade-in">
+      <h3>&#x2B06; Upside Risk</h3>
+      <p>A rapid de-escalation in the Middle East conflict collapses oil prices, headline CPI decelerates sharply, and the FOMC delivers a surprise 25 bp cut at the September meeting &mdash; pulling Treasury yields and mortgage rates meaningfully lower.</p>
+    </div>
+    <div class="outlook-card downside fade-in">
+      <h3>&#x2B07; Downside Risk</h3>
+      <p>Energy shock proves persistent, inflation re-accelerates above 3%, and the committee&rsquo;s hawkish wing forces a pivot to rate hikes &mdash; pushing the 10-Year above 5% and mortgage rates toward 7%, severely tightening financial conditions.</p>
+    </div>
+  </div>
+
+  </section>
+
+  <footer>
+    Generated by FinTechCo Research Agent &mdash; May 23, 2026 | Sources:
+    <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED</a>,
+    <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20260429a.htm" target="_blank" rel="noopener">FOMC Statement</a>,
+    <a href="https://www.jpmorgan.com/insights/global-research/economy/fed-rate-cuts" target="_blank" rel="noopener">J.P. Morgan</a>,
+    <a href="https://www.thestreet.com/fed/bofa-drops-blunt-warning-about-fed-rate-cuts-for-remaining-of-2026" target="_blank" rel="noopener">BofA / TheStreet</a>
+  </footer>
+
+</div>
+
+<script>
+/* --- Sparkline generator --- */
+function renderSparkline(containerId, values, color) {
+  const el = document.getElementById(containerId);
+  if (!el || !values.length) return;
+  const w = 120, h = 30, pad = 2;
+  const min = Math.min(...values), max = Math.max(...values);
+  const range = max - min || 1;
+  const points = values.map((v, i) =>
+    `${pad + (i / (values.length - 1)) * (w - 2 * pad)},${pad + (1 - (v - min) / range) * (h - 2 * pad)}`
+  ).join(' ');
+  const lastX = pad + (w - 2 * pad);
+  const lastY = pad + (1 - (values[values.length - 1] - min) / range) * (h - 2 * pad);
+  el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+    <polyline points="${points}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${lastX}" cy="${lastY}" r="2.5" fill="${color}"/>
+  </svg>`;
+}
+
+/* Sparklines with real FRED data (chronological order) */
+renderSparkline('spark-fedfunds', [4.33, 4.33, 4.22, 4.09, 3.88, 3.72, 3.64, 3.64, 3.64, 3.64], '#d97757');
+renderSparkline('spark-dgs10',    [4.38, 4.42, 4.46, 4.46, 4.47, 4.59, 4.61, 4.67, 4.57, 4.57], '#d4a843');
+renderSparkline('spark-dgs2',     [3.90, 3.95, 4.00, 3.98, 4.00, 4.09, 4.07, 4.13, 4.04, 4.08], '#6a9bcc');
+renderSparkline('spark-mortgage', [6.22, 6.38, 6.46, 6.37, 6.30, 6.23, 6.30, 6.37, 6.36, 6.51], '#c15f3c');
+renderSparkline('spark-t10y2y',   [0.47, 0.46, 0.48, 0.47, 0.50, 0.54, 0.54, 0.53, 0.49, 0.43], '#788c5d');
+
+/* --- Animated number counters --- */
+function animateCounters() {
+  document.querySelectorAll('[data-target]').forEach(el => {
+    const target = parseFloat(el.dataset.target);
+    if (isNaN(target)) return;
+    const decimals = (el.dataset.target.split('.')[1] || '').length;
+    const duration = 800;
+    const start = performance.now();
+    function update(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = (target * eased).toFixed(decimals) + '%';
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  });
+}
+window.addEventListener('load', animateCounters);
+
+/* --- Scroll fade-in --- */
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+} else {
+  document.querySelectorAll('.fade-in').forEach(el => el.classList.add('visible'));
+}
+
+/* --- Sticky nav active state --- */
+const navLinks = document.querySelectorAll('.sticky-nav a');
+const sects = document.querySelectorAll('section[id]');
+const navObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(a => a.classList.remove('active'));
+      const link = document.querySelector(`.sticky-nav a[href="#${e.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+sects.forEach(s => navObserver.observe(s));
+
+/* --- Charts --- */
+const chartFont = { family: 'Poppins' };
+const gridColor = '#3d3d3a33';
+const tickColor = '#b0aea5';
+
+// Chart 1: Fed Funds Rate (monthly, Jul 2025 - Apr 2026)
+new Chart(document.getElementById('fedFundsChart').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: ['Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26'],
+    datasets: [{
+      label: 'Fed Funds Rate',
+      data: [4.33, 4.33, 4.22, 4.09, 3.88, 3.72, 3.64, 3.64, 3.64, 3.64],
+      borderColor: '#d97757', backgroundColor: '#d9775722',
+      fill: true, tension: 0.3, pointRadius: 4, pointBackgroundColor: '#d97757', borderWidth: 2.5
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.parsed.y + '%' } } },
+    scales: {
+      x: { ticks: { color: tickColor, font: chartFont }, grid: { color: gridColor } },
+      y: { ticks: { color: tickColor, font: chartFont, callback: v => parseFloat(v.toFixed(2)) + '%' }, grid: { color: gridColor }, min: 3.4, max: 4.5 }
+    }
+  }
+});
+
+// Chart 2: Treasury Yields (daily, May 8-21 2026)
+new Chart(document.getElementById('treasuryChart').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: ['May 08','May 11','May 12','May 13','May 14','May 15','May 18','May 19','May 20','May 21'],
+    datasets: [
+      { label: '2Y Treasury', data: [3.90,3.95,4.00,3.98,4.00,4.09,4.07,4.13,4.04,4.08], borderColor: '#6a9bcc', backgroundColor: '#6a9bcc22', tension: 0.3, pointRadius: 3, borderWidth: 2 },
+      { label: '10Y Treasury', data: [4.38,4.42,4.46,4.46,4.47,4.59,4.61,4.67,4.57,4.57], borderColor: '#d4a843', backgroundColor: '#d4a84322', tension: 0.3, pointRadius: 3, borderWidth: 2 }
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { labels: { color: tickColor, usePointStyle: true, font: chartFont } }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y + '%' } } },
+    scales: {
+      x: { ticks: { color: tickColor, font: chartFont, maxRotation: 45 }, grid: { color: gridColor } },
+      y: { ticks: { color: tickColor, font: chartFont, callback: v => parseFloat(v.toFixed(2)) + '%' }, grid: { color: gridColor }, min: 3.8, max: 4.8 }
+    }
+  }
+});
+
+// Chart 3: Yield Curve Spread (daily, May 11-22 2026)
+new Chart(document.getElementById('yieldCurveChart').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: ['May 11','May 12','May 13','May 14','May 15','May 18','May 19','May 20','May 21','May 22'],
+    datasets: [{
+      label: '10Y-2Y Spread',
+      data: [0.47,0.46,0.48,0.47,0.50,0.54,0.54,0.53,0.49,0.43],
+      borderColor: '#788c5d', backgroundColor: '#788c5d33',
+      fill: true, tension: 0.3, pointRadius: 3, borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.parsed.y + '%' } } },
+    scales: {
+      x: { ticks: { color: tickColor, font: chartFont, maxRotation: 45 }, grid: { color: gridColor } },
+      y: { ticks: { color: tickColor, font: chartFont, callback: v => parseFloat(v.toFixed(2)) + '%' }, grid: { color: gridColor }, min: 0.3, max: 0.6 }
+    }
+  }
+});
+</script>
+</body>
+</html>

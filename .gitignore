@@ -1,0 +1,5 @@
+node_modules/
+dist/
+output/macro-briefing-2*.md
+.claude/settings.local.json
+.mcp.json
